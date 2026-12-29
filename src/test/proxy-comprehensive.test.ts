@@ -21,7 +21,7 @@ describe("Comprehensive Proxy Tests", () => {
             if (data.toString().includes("Test server running")) {
                // Start proxy server after test server is ready
                proxyProcess = spawn("npx", ["tsx", "src/backend/server.ts"], {
-                  env: { ...process.env, PORT: "3000" },
+                  env: { ...process.env, PORT: "3000", PROXY_ALLOWED_HOSTS: "*" },
                });
 
                proxyProcess.stdout?.on("data", (data) => {

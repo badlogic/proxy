@@ -2,6 +2,10 @@
 
 A high-performance HTTP proxy server that can efficiently forward ANY HTTP request to remote servers. Built with Node.js, Express, and TypeScript.
 
+## Allowed targets
+
+The proxy only forwards to the AI providers listed in `src/backend/server.ts` (https, default port); anything else gets a 403. `PROXY_ALLOWED_HOSTS` (comma-separated) replaces the list, `*` allows every address: only for local use, never on a server others can reach.
+
 ## Proxy API Usage
 
 The proxy server provides two endpoints for forwarding HTTP requests, with full support for streaming media, file uploads, and partial content delivery:

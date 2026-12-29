@@ -112,7 +112,7 @@ describe("Proxy Multipart and File Upload Tests", () => {
             if (data.toString().includes("Test server running")) {
                // Start proxy server
                proxyProcess = spawn("npx", ["tsx", "src/backend/server.ts"], {
-                  env: { ...process.env, PORT: "3000" },
+                  env: { ...process.env, PORT: "3000", PROXY_ALLOWED_HOSTS: "*" },
                });
 
                proxyProcess.stdout?.on("data", (data) => {

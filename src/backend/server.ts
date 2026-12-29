@@ -124,6 +124,63 @@ function buildFinalPath(targetUrl: URL, originalUrl: string): string {
    return `${targetUrl.pathname}${queryString ? `?${queryString}` : ""}`;
 }
 
+// Where the proxy may forward to. Open to every address, it let anyone reach the server's internal network
+// and send traffic in its name (2026-12-21). These are the AI providers Sitegeist and Cellgeist use.
+const DEFAULT_ALLOWED_HOSTS = [
+   "ai-gateway.vercel.sh",
+   "api.ant-ling.com",
+   "api.anthropic.com",
+   "api.cerebras.ai",
+   "api.deepseek.com",
+   "api.fireworks.ai",
+   "api.github.com",
+   "api.groq.com",
+   "api.individual.githubcopilot.com",
+   "api.kimi.com",
+   "api.meta.ai",
+   "api.minimax.io",
+   "api.minimaxi.com",
+   "api.mistral.ai",
+   "api.moonshot.ai",
+   "api.moonshot.cn",
+   "api.openai.com",
+   "api.together.ai",
+   "api.x.ai",
+   "api.xiaomimimo.com",
+   "api.z.ai",
+   "auth.kimi.com",
+   "auth.meta.com",
+   "auth.openai.com",
+   "auth.x.ai",
+   "chatgpt.com",
+   "cloudcode-pa.googleapis.com",
+   "console.anthropic.com",
+   "generativelanguage.googleapis.com",
+   "inference.baseten.co",
+   "integrate.api.nvidia.com",
+   "oauth2.googleapis.com",
+   "open.bigmodel.cn",
+   "opencode.ai",
+   "openrouter.ai",
+   "platform.claude.com",
+   "router.huggingface.co",
+   "token-plan-ams.xiaomimimo.com",
+   "token-plan-cn.xiaomimimo.com",
+   "token-plan-sgp.xiaomimimo.com",
+   "token-plan.maas.qianwenaiapi.com",
+   "token-plan.maas.qwencloudapi.com",
+];
+
+// A comma-separated list replaces the default; "*" allows every address (local use only)
+const ALLOWED_HOSTS = new Set(
+   process.env.PROXY_ALLOWED_HOSTS?.split(",").map((host) => host.trim().toLowerCase()) ?? DEFAULT_ALLOWED_HOSTS,
+);
+
+function isAllowedTarget(targetUrl: URL): boolean {
+   if (ALLOWED_HOSTS.has("*")) return true;
+   return targetUrl.protocol === "https:" && targetUrl.port === "" && ALLOWED_HOSTS.has(targetUrl.hostname);
+}
+
 function handleProxy(req: ProxyRequest, res: Response, next: NextFunction): void {
    const rawTarget = resolveRawTarget(req);
 
@@ -137,6 +194,11 @@ function handleProxy(req: ProxyRequest, res: Response, next: NextFunction): void
       targetUrl = new URL(rawTarget);
    } catch {
       res.status(400).json({ error: "Invalid target URL" });
+      return;
+   }
+
+   if (!isAllowedTarget(targetUrl)) {
+      res.status(403).json({ error: "Target not allowed" });
       return;
    }
 

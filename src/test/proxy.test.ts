@@ -10,7 +10,7 @@ describe("Proxy Server Tests", () => {
    before(async () => {
       return new Promise<void>((resolve) => {
          serverProcess = spawn("npx", ["tsx", "src/backend/server.ts"], {
-            env: { ...process.env, PORT: "3000" },
+            env: { ...process.env, PORT: "3000", PROXY_ALLOWED_HOSTS: "*" },
          });
 
          serverProcess.stdout?.on("data", (data) => {
